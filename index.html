@@ -593,6 +593,16 @@
       </div>
 
     </div>
+    <!-- Auto-Synced GitHub Repositories -->
+<div style="margin-top: 3.5rem;">
+    <h3 style="font-size: 1.35rem; color: #38bdf8; margin-bottom: 1.5rem; font-family: monospace; display: flex; align-items: center; gap: 0.5rem;">
+        ⚡ Live GitHub Repositories (Auto-Synced)
+    </h3>
+    <div id="github-auto-projects" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+        <p style="color: #94a3b8; font-family: monospace;">Fetching latest repositories from GitHub...</p>
+    </div>
+</div>
+
   </section>
 
   <!-- =====================================================================
@@ -884,5 +894,71 @@
   <script src="assets/js/terminal.js"></script>
   <script src="assets/js/projects-modal.js"></script>
   <script src="assets/js/main.js"></script>
+  <script>
+    async function loadGitHubProjects() {
+        const username = 'asnashirin376-hub';
+        const container = document.getElementById('github-auto-projects');
+        const excludeRepos = ['My--Portfolio', 'portfolio', 'my-portfolio', 'asnashirin376-hub'];
+
+        try {
+            const response = await fetch(`https://github.com{username}/repos?sort=updated&per_page=8`);
+            const repos = await response.json();
+            
+            if (!container) return;
+            container.innerHTML = '';
+
+            repos.forEach(repo => {
+                if (!excludeRepos.includes(repo.name) && !repo.fork) {
+                    const card = document.createElement('div');
+                    card.style.cssText = `
+                        background: rgba(14, 11, 26, 0.85);
+                        border: 1px solid rgba(56, 189, 248, 0.25);
+                        border-radius: 12px;
+                        padding: 1.5rem;
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: space-between;
+                        transition: transform 0.3s ease, border-color 0.3s ease;
+                    `;
+                    card.onmouseover = () => { 
+                        card.style.transform = 'translateY(-5px)'; 
+                        card.style.borderColor = '#38bdf8'; 
+                    };
+                    card.onmouseout = () => { 
+                        card.style.transform = 'translateY(0)'; 
+                        card.style.borderColor = 'rgba(56, 189, 248, 0.25)'; 
+                    };
+
+                    const languageBadge = repo.language 
+                        ? `<span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-family: monospace;">${repo.language}</span>` 
+                        : '';
+
+                    card.innerHTML = `
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; gap: 0.5rem;">
+                                <h4 style="color: #f8fafc; font-size: 1.15rem; margin: 0; text-transform: capitalize;">${repo.name.replace(/-/g, ' ')}</h4>
+                                ${languageBadge}
+                            </div>
+                            <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.5; margin-bottom: 1.2rem;">
+                                ${repo.description || 'Full-stack / Software development project hosted on GitHub.'}
+                            </p>
+                        </div>
+                        <a href="${repo.html_url}" target="_blank" style="color: #38bdf8; text-decoration: none; font-size: 0.85rem; font-weight: 600; font-family: monospace;">
+                            View Source Code ↗
+                        </a>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+        } catch (error) {
+            if (container) {
+                container.innerHTML = '<p style="color: #94a3b8;">Unable to load repositories right now.</p>';
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadGitHubProjects);
+</script>
+
 </body>
 </html>
