@@ -898,7 +898,7 @@
     async function loadGitHubProjects() {
         const username = 'asnashirin376-hub';
         const container = document.getElementById('github-auto-projects');
-        const excludeRepos = ['My--Portfolio', 'portfolio', 'my-portfolio', 'asnashirin376-hub'];
+        const excludeRepos = ['My--Portfolio', 'portfolio', 'my-portfolio', 'asnashirin376-hub', 'ibada-deen', 'Fat-Loss-diet-plan', 'Calculator'];
         if (!container) return;
 
         try {
@@ -914,7 +914,7 @@
             container.innerHTML = '';
 
             repos.forEach(repo => {
-                if (!excludeRepos.includes(repo.name) && !repo.fork) {
+                if (!excludeRepos.some(name => name.toLowerCase() === repo.name.toLowerCase()) && !repo.fork) {
                     const card = document.createElement('div');
                     card.style.cssText = `
                         background: rgba(14, 11, 26, 0.85);
