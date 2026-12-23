@@ -228,7 +228,7 @@
                 <span class="stat-label">BCA GRAD</span>
               </div>
               <div class="stat-item">
-                <span class="stat-val">4+</span>
+                <span class="stat-val" id="project-count-stat">4+</span>
                 <span class="stat-label">PROJECTS</span>
               </div>
               <div class="stat-item">
@@ -898,23 +898,44 @@
     async function loadGitHubProjects() {
         const username = 'asnashirin376-hub';
         const container = document.getElementById('github-auto-projects');
-        const excludeRepos = ['My--Portfolio', 'portfolio', 'my-portfolio', 'asnashirin376-hub', 'ibada-deen', 'Fat-Loss-diet-plan', 'Calculator'];
-        if (!container) return;
+        const projectCountStat = document.getElementById('project-count-stat');
+        const portfolioRepos = ['My--Portfolio', 'portfolio', 'my-portfolio', 'asnashirin376-hub'];
+        const excludeRepos = [...portfolioRepos, 'ibada-deen', 'Fat-Loss-diet-plan', 'Calculator'];
+        const isExcludedRepo = (repoName, excludedRepos) =>
+            excludedRepos.some(name => name.toLowerCase() === repoName.toLowerCase());
+        if (!container && !projectCountStat) return;
 
         try {
-            const response = await fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=8`);
-            if (!response.ok) {
-                throw new Error(`GitHub API request failed with status ${response.status}`);
-            }
-            const repos = await response.json();
-            if (!Array.isArray(repos)) {
-                throw new Error('GitHub API returned an unexpected response');
+            const repos = [];
+            let page = 1;
+            let pageRepos;
+            do {
+                const response = await fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=100&page=${page}`);
+                if (!response.ok) {
+                    throw new Error(`GitHub API request failed with status ${response.status}`);
+                }
+                pageRepos = await response.json();
+                if (!Array.isArray(pageRepos)) {
+                    throw new Error('GitHub API returned an unexpected response');
+                }
+                repos.push(...pageRepos);
+                page += 1;
+            } while (pageRepos.length === 100);
+
+            const projectCount = repos.filter(repo =>
+                !isExcludedRepo(repo.name, portfolioRepos) && !repo.fork
+            ).length + 1;
+            if (projectCountStat) {
+                projectCountStat.textContent = `${projectCount}+`;
             }
 
+            if (!container) return;
             container.innerHTML = '';
 
-            repos.forEach(repo => {
-                if (!excludeRepos.some(name => name.toLowerCase() === repo.name.toLowerCase()) && !repo.fork) {
+            repos
+                .filter(repo => !isExcludedRepo(repo.name, excludeRepos) && !repo.fork)
+                .slice(0, 8)
+                .forEach(repo => {
                     const card = document.createElement('div');
                     card.style.cssText = `
                         background: rgba(14, 11, 26, 0.85);
@@ -954,11 +975,12 @@
                         </a>
                     `;
                     container.appendChild(card);
-                }
-            });
+                });
         } catch (error) {
             console.error('Unable to load GitHub repositories:', error);
-            container.innerHTML = '<p style="color: #94a3b8;">Unable to load repositories right now.</p>';
+            if (container) {
+                container.innerHTML = '<p style="color: #94a3b8;">Unable to load repositories right now.</p>';
+            }
         }
     }
 
